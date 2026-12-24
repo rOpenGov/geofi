@@ -5,6 +5,8 @@
 #'
 #' The number of population on the last day of the reference year combined with municipality borders from year after.
 #' Calling the function with year = 2019 returns population data from 2019-12-31 with spatial data from 2020.
+#' The regional classifications are joined from the municipality key of the same
+#' border year (for year = 2019, \code{municipality_key_2020}).
 #'
 #' The statistical variables in the data are: total population (vaesto), share of the total population (vaesto_p), number of men (miehet), men's share of the population in an area (miehet_p) and women (naiset), women's share (naiset_p), those aged under 15: number (ika_0_14), share (ika_0_14p), those aged 15 to 64: number (ika_15_64), share (ika_15_64p), and aged 65 or over: number (ika_65_), share (ika_65_p).
 #'
@@ -55,16 +57,26 @@ Please check your connection, firewall settings and/or review your proxy setting
     sf::st_crs(sf_obj) <- 3067
   }
 
+  # The population of `year` is published on the borders of a later year,
+  # given in the `vuosi` column of the layer (usually year + 1). Use the
+  # municipality key of that border year so that the regional classification
+  # matches the polygons.
+  key_year <- suppressWarnings(as.integer(as.character(unique(sf_obj$vuosi))))
+  key_year <- key_year[!is.na(key_year)]
+  if (length(key_year) != 1) {
+    key_year <- year + 1
+  }
+
   # Check if dataset is found (if package is loaded)
-  dataset <- paste0("municipality_key_", year)
+  dataset <- paste0("municipality_key_", key_year)
   if (!exists(dataset)) {
     library(geofi)
   }
 
   if (codes_as_character){
-    muni_key <- convert_municipality_key_codes(get(paste0("municipality_key_", year)))
+    muni_key <- convert_municipality_key_codes(get(dataset))
   } else {
-    muni_key <- get(paste0("municipality_key_", year))
+    muni_key <- get(dataset)
     }
 
   # Join the attribute data

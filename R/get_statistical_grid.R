@@ -46,12 +46,38 @@ Please check your connection, firewall settings and/or review your proxy setting
   }
 
   if (auxiliary_data){
-    aux_data <- utils::read.csv(paste0("https://geo.stat.fi/geoserver/wfs?service=WFS&version=1.0.0&request=GetFeature&typeName=tilastointialueet:hila",resolution,"km_linkki&outputFormat=csv"))
-    sf_obj <- dplyr::left_join(sf_obj, aux_data)
+    aux_data <- read_grid_auxiliary(resolution)
+    sf_obj <- join_grid_auxiliary(sf_obj, aux_data)
   }
 
   message("Data is licensed under: ", wfs_providers$Tilastokeskus$license)
 
   return(sf_obj)
   }
+}
+
+#' Read the municipality link table of the statistical grid
+#'
+#' @param resolution integer 1 or 5
+#' @return data.frame
+#' @noRd
+read_grid_auxiliary <- function(resolution) {
+  utils::read.csv(paste0("https://geo.stat.fi/geoserver/wfs?service=WFS&version=1.0.0&request=GetFeature&typeName=tilastointialueet:hila", resolution, "km_linkki&outputFormat=csv"))
+}
+
+#' Join the municipality link table to the statistical grid cells
+#'
+#' The `id` and `FID` columns of the grid layer and of the link table are
+#' running numbers of each layer and do not identify the same cell, so they
+#' must not be used as join keys. The cell number `nro` identifies a cell in
+#' both layers (and agrees with the `euref_x` and `euref_y` corner
+#' coordinates), so the tables are joined by `nro` only.
+#'
+#' @param grid sf object returned by the grid layer
+#' @param aux_data data.frame returned by `read_grid_auxiliary()`
+#' @return sf object
+#' @noRd
+join_grid_auxiliary <- function(grid, aux_data) {
+  aux_data <- aux_data[, setdiff(names(aux_data), c("FID", "id", "euref_x", "euref_y")), drop = FALSE]
+  dplyr::left_join(grid, aux_data, by = "nro")
 }

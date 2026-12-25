@@ -24,6 +24,8 @@ Thin wrapper around Finnish zip code areas provided by
 \details{
 The number of population on the last day of the reference year combined with municipality borders from year after.
 Calling the function with year = 2019 returns population data from 2019-12-31 with spatial data from 2020.
+The regional classifications are joined from the municipality key of the same
+border year (for year = 2019, \code{municipality_key_2020}).
 
 The statistical variables in the data are: total population (vaesto), share of the total population (vaesto_p), number of men (miehet), men's share of the population in an area (miehet_p) and women (naiset), women's share (naiset_p), those aged under 15: number (ika_0_14), share (ika_0_14p), those aged 15 to 64: number (ika_15_64), share (ika_15_64p), and aged 65 or over: number (ika_65_), share (ika_65_p).
 }
